@@ -1,0 +1,44 @@
+
+name: Build NEXA AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'NEXA_AI_Voice_Starter.zip'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q NEXA_AI_Voice_Starter.zip -d extracted
+          find extracted -name gradlew -type f
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          chmod +x $(find extracted -name gradlew -type f | head -n 1)
+          cd "$(dirname "$(find extracted -name gradlew -type f | head -n 1)")"
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXA-AI-APK
+          path: extracted/**/build/outputs/apk/debug/*.apk
+          
