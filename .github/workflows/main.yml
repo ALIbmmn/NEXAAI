@@ -31,7 +31,7 @@ jobs:
         uses: android-actions/setup-android@v4
       - name: Build APK
         run: |
-          GRADLEW=$(find extracted -type f -name gradlew | head -n 1)
+          GRADLEW=$(find . -type f -name gradlew | head -n 1)
           if [ -z "$GRADLEW" ]; then
             echo "Gradle wrapper not found"
             exit 1
